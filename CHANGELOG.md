@@ -5,6 +5,16 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.5.1] - 2026-12-09
+
+### Corrigido
+
+- Metadados de aula e anexos deixam de usar `api-club.hotmart.com` (host sem
+  DNS): Club novo usa `consumption-gateway` `/v1/lesson/{hash}`; API legada
+  aponta para `api-club-hot-club-api.cb.hotmart.com` (#9).
+- Seleção de tópicos aceita intervalos como `5-14` / `2-4` (antes só `5:2-4`
+  para aulas dentro do tópico) (#9).
+
 ## [1.5.0] - 2026-10-21
 
 ### Adicionado
@@ -181,6 +191,7 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 [#1]: https://github.com/neemiasjr/hotmart-course-downloader/issues/1
 [#2]: https://github.com/neemiasjr/hotmart-course-downloader/issues/2
+[1.5.1]: https://github.com/neemiasjr/hotmart-course-downloader/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/neemiasjr/hotmart-course-downloader/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/neemiasjr/hotmart-course-downloader/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/neemiasjr/hotmart-course-downloader/compare/v1.2.0...v1.3.0

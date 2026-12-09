@@ -9,8 +9,26 @@ from .console import loga
 from .nomes import _sanitizar_nome_curso, slugify
 
 
-_page_cache = {}
+USER_AGENT = (
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+    '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+)
 
+# api-club.hotmart.com deixou de resolver; hot-club-api migrou para este host.
+CLUB_API = 'https://api-club-hot-club-api.cb.hotmart.com/rest/v3'
+
+PURCHASE_API = 'https://api-hub.cb.hotmart.com/club-drive-api/rest/v2/purchase/'
+
+CLUB_CONSUMER_GW = (
+    'https://api-club-course-consumption-gateway-ga.cb.hotmart.com'
+)
+
+CLUB_CONSUMER_APP = '@hotmart/app-club-consumer_v1.366.4'
+
+CLUB_CONSUMER_HTTP = 'APP_CLUB_CONSUMER_API_COURSE_CONSUMPTION_GATEWAY_INSTANCE'
+
+
+_page_cache = {}
 
 _page_cache_lock = threading.Lock()
 
@@ -21,19 +39,31 @@ def _limpar_cache_paginas():
 
 
 def _get_page_json(authMart, page_hash):
+    """
+    Metadados da aula (vídeos, anexos, conteúdo).
+    Club novo (com product_id): consumption-gateway /v1/lesson/{hash}.
+    Legado: hot-club-api /page/{hash}.
+    """
     with _page_cache_lock:
         if page_hash in _page_cache:
             return _page_cache[page_hash]
     product_id = getattr(authMart, 'hotmart_product_id', None)
     subdomain = getattr(authMart, 'hotmart_subdomain', None)
     headers_salvos = dict(authMart.headers)
-    if product_id:
-        _aplicar_headers_consumidor(authMart, product_id, subdomain)
     try:
-        resp = authMart.get(
-            f'{CLUB_API}/page/{page_hash}',
-            timeout=30,
-        )
+        if product_id:
+            _aplicar_headers_consumidor(authMart, product_id, subdomain)
+            resp = authMart.get(
+                f'{CLUB_CONSUMER_GW}/v1/lesson/{page_hash}',
+                timeout=30,
+            )
+        else:
+            if subdomain:
+                _aplicar_headers_club(authMart, subdomain)
+            resp = authMart.get(
+                f'{CLUB_API}/page/{page_hash}',
+                timeout=30,
+            )
         resp.raise_for_status()
         data = resp.json()
     finally:
@@ -42,29 +72,6 @@ def _get_page_json(authMart, page_hash):
     with _page_cache_lock:
         _page_cache[page_hash] = data
     return data
-
-
-USER_AGENT = (
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-    '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-)
-
-
-CLUB_API = 'https://api-club.hotmart.com/hot-club-api/rest/v3'
-
-
-PURCHASE_API = 'https://api-hub.cb.hotmart.com/club-drive-api/rest/v2/purchase/'
-
-
-CLUB_CONSUMER_GW = (
-    'https://api-club-course-consumption-gateway-ga.cb.hotmart.com'
-)
-
-
-CLUB_CONSUMER_APP = '@hotmart/app-club-consumer_v1.366.4'
-
-
-CLUB_CONSUMER_HTTP = 'APP_CLUB_CONSUMER_API_COURSE_CONSUMPTION_GATEWAY_INSTANCE'
 
 
 def _referer_club(subdomain):
@@ -80,7 +87,7 @@ def _aplicar_headers_club(session, subdomain):
 
 
 def _aplicar_headers_consumidor(session, product_id, subdomain=None):
-    """App Club novo (consumption-gateway + page v3 com x-product-id)."""
+    """App Club novo (consumption-gateway / lesson com x-product-id)."""
     session.headers['x-product-id'] = str(product_id)
     session.headers['x-app-name'] = CLUB_CONSUMER_APP
     session.headers['x-hot-club-http'] = CLUB_CONSUMER_HTTP

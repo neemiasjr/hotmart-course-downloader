@@ -47,7 +47,7 @@ def _verificar_jwt_local(token):
     except Exception:
         return False, (
             "O JWT colado não decodifica como JSON (cópia incompleta ou alterada).\n"
-            "No Chrome: Rede > api-club > request navigation > Request Headers > "
+            "No Chrome: Rede > consumption-gateway > status/navigation > "
             "Authorization > botão direito > Copy value.\n"
             "Cole direto no terminal (export HOTMART_TOKEN='...'), sem WhatsApp/chat."
         )
@@ -170,9 +170,9 @@ def autenticacao(**kwargs):
                 "Authorization (consumption-gateway ou api-club).\n"
                 f"Detalhe: HTTP {status}" + (f" — {detalhe}" if detalhe else "")
             )
-            loga(".", "ERROR", f"Token rejeitado na api-club: HTTP {status} {detalhe}")
+            loga(".", "ERROR", f"Token rejeitado pela API do Club: HTTP {status} {detalhe}")
             exit(13)
-        loga(".", "INFO", "Token aceito pela api-club")
+        loga(".", "INFO", "Token aceito pela API do Club")
         return session, params
 
     # 2) Fallback: email/senha nos endpoints atuais
