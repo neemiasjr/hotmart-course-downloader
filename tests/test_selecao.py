@@ -38,6 +38,12 @@ class SelecaoTopicosTest(unittest.TestCase):
         self.assertEqual(_parse_selecao_topicos('1,3', 4), ({1, 3}, {}))
         self.assertEqual(_parse_selecao_topicos('5:2-4', 5), ({5}, {5: {2, 3, 4}}))
 
+    def test_intervalo_de_topicos(self):
+        self.assertEqual(_parse_selecao_topicos('5-14', 14), (set(range(5, 15)), {}))
+        self.assertEqual(_parse_selecao_topicos('2-4', 5), ({2, 3, 4}, {}))
+        self.assertEqual(_parse_selecao_topicos('4-2', 5), ({2, 3, 4}, {}))
+        self.assertEqual(_parse_selecao_topicos('12-20', 14), ({12, 13, 14}, {}))
+
     def test_topico_fora_da_lista_e_ignorado(self):
         self.assertEqual(_silencioso(_parse_selecao_topicos, '2,9', 3), ({2}, {}))
 

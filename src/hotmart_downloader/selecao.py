@@ -135,6 +135,18 @@ def _parse_selecao_topicos(raw, max_n):
     for parte in raw.replace(' ', '').split(','):
         if not parte:
             continue
+        # Intervalo de tópicos: 2-4 | 5-14 (sem ':'; aulas por tópico ficam em 5:2-4)
+        if '-' in parte and ':' not in parte:
+            a, b = parte.split('-', 1)
+            try:
+                inicio, fim = int(a), int(b)
+            except ValueError:
+                print(f"Ignorando trecho inválido: {parte}")
+                continue
+            for n in range(min(inicio, fim), max(inicio, fim) + 1):
+                if 1 <= n <= max_n:
+                    topicos.add(n)
+            continue
         match = re.match(r'^(\d+)(?::([\d,\-*]+))?$', parte)
         if not match:
             print(f"Ignorando trecho inválido: {parte}")
